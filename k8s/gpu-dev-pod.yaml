@@ -1,0 +1,64 @@
+# File: k8s/gpu-dev-pod.yaml
+#
+# Purpose: Interactive development pod for CS 4373/6373 HW6.
+#          One GPU, CUDA 12.8 toolkit pre-installed.
+#          Students compile and run their code with kubectl exec.
+#
+# Namespace: tandy-hpc
+#
+# POLICY NOTES (read before using):
+#   - "sleep infinity" in a Pod is ALLOWED by Nautilus policy.
+#   - "sleep infinity" in a Job is PROHIBITED and will get your
+#     namespace banned.  This file is a Pod, not a Job -- you are fine.
+#   - Interactive pods are HARD-DELETED by the cluster after 6 hours.
+#     Always push your work to GitHub before closing a session.
+#   - Delete this pod when you are done (see Usage below).
+#
+# BEFORE APPLYING: replace YOUR_BB_USERNAME in TWO places below
+# (the pod name and the user label) with your Blackboard username,
+# in lowercase.  Every student shares this namespace, so your pod name
+# must be different from everyone else's.
+#
+# Usage (replace YOUR_BB_USERNAME here too):
+#   kubectl apply  -f k8s/gpu-dev-pod.yaml -n tandy-hpc
+#   kubectl get    pods -n tandy-hpc -l user=YOUR_BB_USERNAME -w   # wait for Running
+#   kubectl exec  -it hw6-dev-YOUR_BB_USERNAME -n tandy-hpc -- /bin/bash
+#   kubectl delete -f k8s/gpu-dev-pod.yaml -n tandy-hpc            # when done
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hw6-dev-YOUR_BB_USERNAME         # <-- edit (lowercase)
+  namespace: tandy-hpc
+  labels:
+    app: hw6-cuda
+    user: YOUR_BB_USERNAME               # <-- edit (same username)
+spec:
+  restartPolicy: Never
+  # Keep pods off a node with a known-bad GPU.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: NotIn
+            values:
+            - k8s-chase-ci-01.calit2.optiputer.net
+  containers:
+  - name: cuda-dev
+    image: nvidia/cuda:12.8.1-devel-ubuntu22.04
+    command: ["/bin/bash", "-c", "sleep infinity"]
+    # Nautilus requires limits to be at most 1.2x requests, so they match.
+    resources:
+      requests:
+        memory: "4Gi"
+        cpu: "2"
+        nvidia.com/gpu: "1"
+      limits:
+        memory: "4Gi"
+        cpu: "2"
+        nvidia.com/gpu: "1"
+    env:
+    - name: DEBIAN_FRONTEND
+      value: noninteractive
