@@ -16,7 +16,7 @@ NVCC      := nvcc
 ARCH      ?= $(shell cc=$$(nvidia-smi --query-gpu=compute_cap \
                --format=csv,noheader 2>/dev/null | head -1 | tr -d '. '); \
                if [ -n "$$cc" ]; then echo sm_$$cc; else echo sm_70; fi)
-NVCCFLAGS := -arch=$(ARCH) -O2 -lineinfo -g
+NVCCFLAGS := -arch=$(ARCH) -O0
 
 .PHONY: all ex6_7 ex6_9 refs clean check_arch
 

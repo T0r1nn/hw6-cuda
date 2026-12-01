@@ -83,7 +83,7 @@ __device__ float Warp_sum_v1(float my_val) {
 __device__ float Warp_sum_v2(float my_val) {
    unsigned mask   = 0xffffffff;
    float    result = my_val;
-   for (int diff = warpSize/2; diff > 0; diff >>= 1)
+   for (unsigned int diff = warpSize/2; diff > 0; diff >>= 1)
       result += __shfl_down_sync(mask, result, diff);
    return result;
 }
@@ -93,7 +93,7 @@ __device__ float Warp_sum_v2(float my_val) {
 __device__ float Warp_sum_v3(float my_val) {
    unsigned mask   = 0xffffffff;
    float    result = my_val;
-   for (int diff = WARPSZ_DIV_2; diff > 0; diff >>= 1)
+   for (unsigned int diff = WARPSZ_DIV_2; diff > 0; diff >>= 1)
       result += __shfl_down_sync(mask, result, diff);
    return result;
 }

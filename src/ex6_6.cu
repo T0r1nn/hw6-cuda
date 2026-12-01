@@ -18,7 +18,6 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <cuda_runtime.h>
 
 #define FULL_MASK      0xffffffffu
@@ -85,8 +84,8 @@ int main(int argc, char* argv[]) {
 
    float *x = nullptr;
    float *sums = nullptr;
-   cudaMallocManaged(&x, n*sizeof(float));
-   cudaMallocManaged(&sums, n*sizeof(float));
+   CHECK(cudaMallocManaged(&x, n*sizeof(float)));
+   CHECK(cudaMallocManaged(&sums, n*sizeof(float)));
 
    for (long i = 0; i < n; i++) {
       x[i] = static_cast<float>(i);
@@ -96,7 +95,7 @@ int main(int argc, char* argv[]) {
 
    Butterfly_kernel<<<blk_ct, th_per_blk>>>(x, sums, n);
 
-   cudaDeviceSynchronize();
+   CHECK(cudaDeviceSynchronize());
 
    bool mismatch0 = false;
    int mismatchCount = 0;
@@ -122,8 +121,8 @@ int main(int argc, char* argv[]) {
    printf("Warp 0 sum    : %.0f (%s)\n", sums[0], mismatch0 ? "MISMATCH" : "all 32 lanes");
    printf("RESULT        : %s\n", mismatchCount > 0 ? "FAILED" : "PASSED");
 
-   cudaFree(&x);
-   cudaFree(&sums);
+   CHECK(cudaFree(x));
+   CHECK(cudaFree(sums));
 
    return EXIT_SUCCESS;
 }  /* main */

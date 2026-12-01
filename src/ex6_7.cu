@@ -73,7 +73,7 @@ __device__ float Warp_sum(float my_val) {
    for (int delta = 16; delta >= 1; delta /= 2) {
       sum += __shfl_down_sync(0xffffffff, sum, delta);
    }
-   return sum;   /* placeholder -- remove when implemented */
+   return sum;
 }
 
 __global__ void Dev_trap_partial(
@@ -118,8 +118,9 @@ __global__ void Dev_reduce(
    float result = 0;
 
    if (i < count) {
-      result = Warp_sum(vals[i]);
+      result = vals[i];
    }
+   result = Warp_sum(result);
    if (threadI == 0) warp_results[warpI] = result;
    __syncthreads();
 
@@ -146,7 +147,7 @@ void Multi_level_trap_wrapper(
    int count = blk_ct;
    while (count > 1) {
       Dev_reduce<<<blk_ct, th_per_blk>>>(partialSums, blk_ct, partialSums);
-      count /= 1024;
+      count = (count+1023)/1024;
    }
    cudaDeviceSynchronize();
    cudaFree(partialSums);
