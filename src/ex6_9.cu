@@ -44,7 +44,7 @@
 #include <stdlib.h>
 #include "timer.h"
 
-#define ITERS        50
+#define ITERS        500
 #define WARPSZ       32
 #define MAX_BLKSZ    1024
 
